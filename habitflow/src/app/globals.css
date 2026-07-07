@@ -1,26 +1,41 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  /* Core palette (from the approved mockup — do not add other colors) */
+  --color-bg: #ece7dd; /* app background (warm oat) */
+  --color-surface: #f7f3eb; /* cards, raised surfaces, pills */
+  --color-sage: #8fa68e; /* primary calm accent */
+  --color-sage-deep: #5c7360; /* stat numbers, filled emphasis */
+  --color-honey: #e4b872; /* completed dot + celebration ONLY */
+  --color-ink: #3b403a; /* primary text (never pure black) */
+  --color-ink-soft: #6c7267; /* secondary text, section labels */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Support tones */
+  --color-sage-tint: #c9d4c4; /* empty-dot border; quilt level 1 */
+  --color-olive: #b9a97d; /* quilt level 3 */
+  --color-honey-wash: #f6eedd; /* completed habit card background */
+  --color-track: #dfd9cb; /* empty progress-bar track */
+  --color-hairline: #e4dfd3; /* empty quilt cell borders, legend bar */
+  --color-canvas: #ddd9cc; /* page background behind the app frame */
+  --color-label-mute: #8a8f82; /* faint meta labels */
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* Type */
+  --font-sans: var(--font-nunito-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Display text (greeting, section titles) — soft, cozy Fraunces */
+@utility font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-variation-settings:
+    "SOFT" 60,
+    "WONK" 1;
+  font-weight: 480;
 }
