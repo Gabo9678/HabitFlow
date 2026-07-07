@@ -1,12 +1,12 @@
-import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaNeon } from "@prisma/adapter-neon";
 import { PrismaClient } from "../generated/prisma/client";
 
-// Reuse a single client across hot reloads in dev to avoid exhausting
-// the database connection pool.
+// Neon serverless adapter: connects over WebSockets/HTTPS (port 443)
+// instead of raw TCP 5432, which some networks and VPNs block.
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
 function createPrismaClient() {
-  const adapter = new PrismaPg({
+  const adapter = new PrismaNeon({
     connectionString: process.env.DATABASE_URL,
   });
   return new PrismaClient({ adapter });
