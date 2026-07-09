@@ -65,6 +65,11 @@ export async function login(
   }
 }
 
+export async function loginWithGoogle() {
+  // Redirects to Google's consent screen; Auth.js handles the callback.
+  await signIn("google", { redirectTo: "/dashboard" });
+}
+
 export async function logout() {
   await signOut({ redirectTo: "/login" });
 }

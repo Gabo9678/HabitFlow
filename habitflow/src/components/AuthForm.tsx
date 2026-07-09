@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
+import { loginWithGoogle } from "@/lib/actions/auth";
 import type { AuthFormState } from "@/lib/actions/auth";
 
 type AuthFormProps = {
@@ -70,6 +71,23 @@ export default function AuthForm({
             className="mt-2 rounded-xl bg-sage px-4 py-2.5 font-bold text-surface transition-colors hover:bg-sage-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-deep disabled:opacity-60"
           >
             {pending ? "One moment…" : submitLabel}
+          </button>
+        </form>
+
+        <div className="my-5 flex items-center gap-3">
+          <span className="h-px flex-1 bg-hairline" />
+          <span className="text-xs font-bold uppercase tracking-[0.09em] text-label-mute">
+            or
+          </span>
+          <span className="h-px flex-1 bg-hairline" />
+        </div>
+
+        <form action={loginWithGoogle}>
+          <button
+            type="submit"
+            className="w-full rounded-xl border-2 border-hairline bg-bg px-4 py-2.5 font-bold text-ink transition-colors hover:border-sage focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-deep"
+          >
+            Continue with Google
           </button>
         </form>
 
