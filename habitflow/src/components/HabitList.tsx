@@ -51,7 +51,14 @@ function optimisticReducer(
   }
 }
 
-export default function HabitList({ habits }: { habits: HabitData[] }) {
+type HabitListProps = {
+  habits: HabitData[];
+  // Slot for the create form (a server-page concern) so this component can
+  // place it inside the two-column layout.
+  createForm?: React.ReactNode;
+};
+
+export default function HabitList({ habits, createForm }: HabitListProps) {
   // `habits` (fresh server truth) is the base; the reducer's guesses sit on
   // top only while an action is in flight. Success: revalidated props match
   // the guess. Failure: no new props, React discards the guess — automatic,
@@ -97,26 +104,33 @@ export default function HabitList({ habits }: { habits: HabitData[] }) {
   }
 
   return (
-    <div className="flex flex-col gap-8">
-      {optimisticHabits.length === 0 ? (
-        <p className="text-ink-soft">No habits yet. Add your first one.</p>
-      ) : (
-        <ul className="flex flex-col gap-3">
-          {optimisticHabits.map((habit) => (
-            <HabitRow
-              key={habit.id}
-              habit={habit}
-              onToggle={handleToggle}
-              onDelete={handleDelete}
-              renameAction={renameAction}
-            />
-          ))}
-        </ul>
-      )}
+    // Mobile: single stacked column. Desktop: habits left, quilt right,
+    // stats spanning the full width below (mockup layout).
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-x-10">
+      <div className="flex flex-col gap-6">
+        {createForm}
+        {optimisticHabits.length === 0 ? (
+          <p className="text-ink-soft">No habits yet. Add your first one.</p>
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {optimisticHabits.map((habit) => (
+              <HabitRow
+                key={habit.id}
+                habit={habit}
+                onToggle={handleToggle}
+                onDelete={handleDelete}
+                renameAction={renameAction}
+              />
+            ))}
+          </ul>
+        )}
+      </div>
       {/* Fed by optimisticHabits: the quilt and stats move in the same
           instant as the toggle dot, not after the server round-trip. */}
       <Quilt habits={optimisticHabits} />
-      <StatCards habits={optimisticHabits} />
+      <div className="lg:col-span-2">
+        <StatCards habits={optimisticHabits} />
+      </div>
     </div>
   );
 }

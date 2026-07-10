@@ -1,22 +1,12 @@
-"use client";
-
-function greetingForHour(hour: number): string {
-  if (hour < 12) return "Good morning";
-  if (hour < 18) return "Good afternoon";
-  return "Good evening";
-}
+import Greeting from "@/components/Greeting";
 
 export default function Home() {
-  const greeting = greetingForHour(new Date().getHours());
-
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-3 p-8">
       <p className="text-xs font-extrabold uppercase tracking-[0.09em] text-ink-soft">
         HabitFlow
       </p>
-      <h1 className="font-display text-4xl text-ink" suppressHydrationWarning>
-        {greeting}
-      </h1>
+      <Greeting className="font-display text-4xl text-ink" />
       <p className="text-label-mute">Your habits will live here soon.</p>
       <a
         href="/dashboard"
