@@ -46,6 +46,7 @@ export default async function DashboardPage() {
           entryDates: habit.entries.map((entry) =>
             entry.date.toISOString().slice(0, 10),
           ),
+          createdDate: habit.createdAt.toISOString().slice(0, 10),
         }))}
       />
     </main>

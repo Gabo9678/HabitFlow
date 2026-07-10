@@ -2,6 +2,7 @@
 
 import { useOptimistic } from "react";
 import HabitRow from "./HabitRow";
+import AnalyticsPanel from "./AnalyticsPanel";
 import {
   deleteHabit,
   toggleHabitDone,
@@ -9,7 +10,12 @@ import {
   type HabitFormState,
 } from "@/lib/actions/habits";
 
-export type HabitData = { id: string; name: string; entryDates: string[] };
+export type HabitData = {
+  id: string;
+  name: string;
+  entryDates: string[];
+  createdDate: string;
+};
 
 type OptimisticAction =
   | { type: "toggle"; habitId: string; date: string; done: boolean }
@@ -89,21 +95,26 @@ export default function HabitList({ habits }: { habits: HabitData[] }) {
     return updateHabit(prevState, formData);
   }
 
-  if (optimisticHabits.length === 0) {
-    return <p className="text-ink-soft">No habits yet. Add your first one.</p>;
-  }
-
   return (
-    <ul className="flex flex-col gap-3">
-      {optimisticHabits.map((habit) => (
-        <HabitRow
-          key={habit.id}
-          habit={habit}
-          onToggle={handleToggle}
-          onDelete={handleDelete}
-          renameAction={renameAction}
-        />
-      ))}
-    </ul>
+    <div className="flex flex-col gap-8">
+      {optimisticHabits.length === 0 ? (
+        <p className="text-ink-soft">No habits yet. Add your first one.</p>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {optimisticHabits.map((habit) => (
+            <HabitRow
+              key={habit.id}
+              habit={habit}
+              onToggle={handleToggle}
+              onDelete={handleDelete}
+              renameAction={renameAction}
+            />
+          ))}
+        </ul>
+      )}
+      {/* Fed by optimisticHabits: the quilt and stats move in the same
+          instant as the toggle dot, not after the server round-trip. */}
+      <AnalyticsPanel habits={optimisticHabits} />
+    </div>
   );
 }
