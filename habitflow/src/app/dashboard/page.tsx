@@ -3,7 +3,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { logout } from "@/lib/actions/auth";
 import HabitCreateForm from "@/components/HabitCreateForm";
-import HabitRow from "@/components/HabitRow";
+import HabitList from "@/components/HabitList";
 
 export default async function DashboardPage() {
   const session = await auth();
@@ -37,24 +37,17 @@ export default async function DashboardPage() {
 
       <HabitCreateForm />
 
-      {habits.length === 0 ? (
-        <p className="text-ink-soft">No habits yet. Add your first one.</p>
-      ) : (
-        <ul className="flex flex-col gap-3">
-          {habits.map((habit) => (
-            <HabitRow
-              key={habit.id}
-              id={habit.id}
-              name={habit.name}
-              // date is a DATE column read as UTC midnight, so slicing the
-              // ISO string is an exact YYYY-MM-DD round-trip
-              entryDates={habit.entries.map((entry) =>
-                entry.date.toISOString().slice(0, 10),
-              )}
-            />
-          ))}
-        </ul>
-      )}
+      <HabitList
+        habits={habits.map((habit) => ({
+          id: habit.id,
+          name: habit.name,
+          // date is a DATE column read as UTC midnight, so slicing the
+          // ISO string is an exact YYYY-MM-DD round-trip
+          entryDates: habit.entries.map((entry) =>
+            entry.date.toISOString().slice(0, 10),
+          ),
+        }))}
+      />
     </main>
   );
 }
