@@ -167,8 +167,11 @@ export default function HabitList({ habits, createForm }: HabitListProps) {
 
   return (
     // Mobile: single stacked column. Desktop: habits left, quilt right,
-    // stats spanning the full width below (mockup layout).
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-x-10">
+    // stats spanning the full width below (mockup layout). At xl the left
+    // column is CAPPED (comfortable reading width for rows) and every extra
+    // pixel goes to the quilt, so widening the screen makes the quilt more
+    // prominent instead of stretching the rows.
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-x-10 xl:grid-cols-[minmax(0,42rem)_minmax(0,1fr)] xl:gap-x-14">
       <div className="flex flex-col gap-6">
         {createForm}
 

@@ -22,7 +22,7 @@ export default async function DashboardPage() {
     // Canvas behind, warm-oat app frame on top (mockup: the app sits on a
     // slightly darker page background on desktop)
     <div className="flex flex-1 flex-col bg-canvas lg:px-8 lg:py-10">
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 bg-bg p-6 sm:p-8 lg:flex-none lg:rounded-[28px] lg:p-10 lg:shadow-[0_2px_16px_rgba(59,64,58,.08)]">
+      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 bg-bg p-6 sm:p-8 lg:flex-none lg:rounded-[28px] lg:p-10 lg:shadow-[0_2px_16px_rgba(59,64,58,.08)]">
         <header className="flex flex-col gap-1">
           <div className="flex items-center justify-between">
             <p className="text-xs font-extrabold uppercase tracking-[0.09em] text-ink-soft">
