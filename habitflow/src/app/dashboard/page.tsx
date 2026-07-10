@@ -12,6 +12,9 @@ export default async function DashboardPage() {
   const habits = await prisma.habit.findMany({
     where: { userId: session.user.id },
     orderBy: { createdAt: "asc" },
+    include: {
+      entries: { select: { date: true }, orderBy: { date: "asc" } },
+    },
   });
 
   return (
@@ -39,7 +42,16 @@ export default async function DashboardPage() {
       ) : (
         <ul className="flex flex-col gap-3">
           {habits.map((habit) => (
-            <HabitRow key={habit.id} id={habit.id} name={habit.name} />
+            <HabitRow
+              key={habit.id}
+              id={habit.id}
+              name={habit.name}
+              // date is a DATE column read as UTC midnight, so slicing the
+              // ISO string is an exact YYYY-MM-DD round-trip
+              entryDates={habit.entries.map((entry) =>
+                entry.date.toISOString().slice(0, 10),
+              )}
+            />
           ))}
         </ul>
       )}
