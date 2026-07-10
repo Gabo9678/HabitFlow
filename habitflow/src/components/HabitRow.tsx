@@ -1,15 +1,19 @@
 "use client";
 
 import { useState, useActionState, useSyncExternalStore } from "react";
-import {
-  deleteHabit,
-  toggleHabitDone,
-  updateHabit,
-  type HabitFormState,
-} from "@/lib/actions/habits";
+import type { HabitFormState } from "@/lib/actions/habits";
+import type { HabitData } from "./HabitList";
 import { calculateStreaks } from "@/lib/streaks";
 
-type HabitRowProps = { id: string; name: string; entryDates: string[] };
+type HabitRowProps = {
+  habit: HabitData;
+  onToggle: (habitId: string, date: string, done: boolean) => Promise<void>;
+  onDelete: (habitId: string) => Promise<void>;
+  renameAction: (
+    prevState: HabitFormState,
+    formData: FormData,
+  ) => Promise<HabitFormState>;
+};
 
 // The user's local calendar day. Lives client-side on purpose: the server's
 // clock (UTC on Vercel) can disagree with the user's wall clock.
@@ -25,7 +29,13 @@ function localToday(): string {
 // so the server render and hydration always agree.
 const emptySubscribe = () => () => {};
 
-export default function HabitRow({ id, name, entryDates }: HabitRowProps) {
+export default function HabitRow({
+  habit,
+  onToggle,
+  onDelete,
+  renameAction,
+}: HabitRowProps) {
+  const { id, name, entryDates } = habit;
   const [editing, setEditing] = useState(false);
 
   // null during SSR/hydration (the server cannot know the user's timezone),
@@ -33,7 +43,7 @@ export default function HabitRow({ id, name, entryDates }: HabitRowProps) {
   const today = useSyncExternalStore(emptySubscribe, localToday, () => null);
 
   async function saveAndClose(prevState: HabitFormState, formData: FormData) {
-    const result = await updateHabit(prevState, formData);
+    const result = await renameAction(prevState, formData);
     if (!result.error) setEditing(false);
     return result;
   }
@@ -89,10 +99,11 @@ export default function HabitRow({ id, name, entryDates }: HabitRowProps) {
       ) : (
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <form action={toggleHabitDone}>
-              <input type="hidden" name="habitId" value={id} />
-              <input type="hidden" name="date" value={today ?? ""} />
-              <input type="hidden" name="done" value={String(!doneToday)} />
+            <form
+              action={() => {
+                if (today) return onToggle(id, today, !doneToday);
+              }}
+            >
               <button
                 type="submit"
                 disabled={!today}
@@ -127,8 +138,7 @@ export default function HabitRow({ id, name, entryDates }: HabitRowProps) {
             >
               Edit
             </button>
-            <form action={deleteHabit}>
-              <input type="hidden" name="habitId" value={id} />
+            <form action={() => onDelete(id)}>
               <button
                 type="submit"
                 className={`${actionButtonClasses} text-label-mute hover:text-sage-deep`}

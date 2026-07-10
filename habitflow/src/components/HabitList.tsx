@@ -1,22 +1,107 @@
 "use client";
 
+import { useOptimistic } from "react";
 import HabitRow from "./HabitRow";
+import {
+  deleteHabit,
+  toggleHabitDone,
+  updateHabit,
+  type HabitFormState,
+} from "@/lib/actions/habits";
 
 export type HabitData = { id: string; name: string; entryDates: string[] };
 
+type OptimisticAction =
+  | { type: "toggle"; habitId: string; date: string; done: boolean }
+  | { type: "rename"; habitId: string; name: string }
+  | { type: "delete"; habitId: string };
+
+// Predicts what the server state will look like after the action succeeds.
+// Toggling edits entryDates, so doneToday AND the streak numbers update
+// instantly (rows derive both from this array).
+function optimisticReducer(
+  habits: HabitData[],
+  action: OptimisticAction,
+): HabitData[] {
+  switch (action.type) {
+    case "toggle":
+      return habits.map((habit) =>
+        habit.id === action.habitId
+          ? {
+              ...habit,
+              entryDates: action.done
+                ? [...habit.entryDates, action.date]
+                : habit.entryDates.filter((date) => date !== action.date),
+            }
+          : habit,
+      );
+    case "rename":
+      return habits.map((habit) =>
+        habit.id === action.habitId ? { ...habit, name: action.name } : habit,
+      );
+    case "delete":
+      return habits.filter((habit) => habit.id !== action.habitId);
+  }
+}
+
 export default function HabitList({ habits }: { habits: HabitData[] }) {
-  if (habits.length === 0) {
+  // `habits` (fresh server truth) is the base; the reducer's guesses sit on
+  // top only while an action is in flight. Success: revalidated props match
+  // the guess. Failure: no new props, React discards the guess — automatic,
+  // clean revert with no manual rollback code.
+  const [optimisticHabits, applyOptimistic] = useOptimistic(
+    habits,
+    optimisticReducer,
+  );
+
+  async function handleToggle(habitId: string, date: string, done: boolean) {
+    applyOptimistic({ type: "toggle", habitId, date, done });
+    const formData = new FormData();
+    formData.set("habitId", habitId);
+    formData.set("date", date);
+    formData.set("done", String(done));
+    try {
+      await toggleHabitDone(formData);
+    } catch {
+      // Swallow: the optimistic layer reverts by itself when the
+      // transition ends without fresh server state.
+    }
+  }
+
+  async function handleDelete(habitId: string) {
+    applyOptimistic({ type: "delete", habitId });
+    const formData = new FormData();
+    formData.set("habitId", habitId);
+    try {
+      await deleteHabit(formData);
+    } catch {
+      // Swallow: see handleToggle.
+    }
+  }
+
+  async function renameAction(
+    prevState: HabitFormState,
+    formData: FormData,
+  ): Promise<HabitFormState> {
+    const habitId = String(formData.get("habitId") ?? "");
+    const name = String(formData.get("name") ?? "").trim();
+    if (name) applyOptimistic({ type: "rename", habitId, name });
+    return updateHabit(prevState, formData);
+  }
+
+  if (optimisticHabits.length === 0) {
     return <p className="text-ink-soft">No habits yet. Add your first one.</p>;
   }
 
   return (
     <ul className="flex flex-col gap-3">
-      {habits.map((habit) => (
+      {optimisticHabits.map((habit) => (
         <HabitRow
           key={habit.id}
-          id={habit.id}
-          name={habit.name}
-          entryDates={habit.entryDates}
+          habit={habit}
+          onToggle={handleToggle}
+          onDelete={handleDelete}
+          renameAction={renameAction}
         />
       ))}
     </ul>
