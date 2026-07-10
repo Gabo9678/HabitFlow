@@ -2,7 +2,8 @@
 
 import { useOptimistic } from "react";
 import HabitRow from "./HabitRow";
-import AnalyticsPanel from "./AnalyticsPanel";
+import Quilt from "./Quilt";
+import StatCards from "./StatCards";
 import {
   deleteHabit,
   toggleHabitDone,
@@ -114,7 +115,8 @@ export default function HabitList({ habits }: { habits: HabitData[] }) {
       )}
       {/* Fed by optimisticHabits: the quilt and stats move in the same
           instant as the toggle dot, not after the server round-trip. */}
-      <AnalyticsPanel habits={optimisticHabits} />
+      <Quilt habits={optimisticHabits} />
+      <StatCards habits={optimisticHabits} />
     </div>
   );
 }
