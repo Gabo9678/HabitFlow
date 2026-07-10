@@ -30,6 +30,24 @@ body {
   font-family: var(--font-sans);
 }
 
+/* One satisfying moment when a habit completes (mockup: scale 1 -> .95 -> 1).
+   Applied with the motion-safe: variant so reduced-motion users never see it. */
+@keyframes settle {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@utility animate-settle {
+  animation: settle 0.4s ease;
+}
+
 /* Display text (greeting, section titles) — soft, cozy Fraunces */
 @utility font-display {
   font-family: var(--font-display);

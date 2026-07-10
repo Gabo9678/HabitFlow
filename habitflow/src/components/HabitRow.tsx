@@ -8,6 +8,9 @@ import { useLocalToday } from "@/lib/use-local-today";
 
 type HabitRowProps = {
   habit: HabitData;
+  // True while this row plays the just-completed "settle" animation; the
+  // list owns it because it also delays the row's move to the done section.
+  settling?: boolean;
   onToggle: (habitId: string, date: string, done: boolean) => Promise<void>;
   onDelete: (habitId: string) => Promise<void>;
   renameAction: (
@@ -18,6 +21,7 @@ type HabitRowProps = {
 
 export default function HabitRow({
   habit,
+  settling = false,
   onToggle,
   onDelete,
   renameAction,
@@ -45,7 +49,7 @@ export default function HabitRow({
     <li
       className={`rounded-[18px] px-5 py-4 shadow-[0_2px_16px_rgba(59,64,58,.06)] ${
         doneToday ? "bg-honey-wash" : "bg-surface"
-      }`}
+      } ${settling ? "motion-safe:animate-settle" : ""}`}
     >
       {editing ? (
         <form action={formAction} className="flex flex-col gap-2">

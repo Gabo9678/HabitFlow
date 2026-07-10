@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useState } from "react";
+import { useOptimistic, useRef, useState } from "react";
 import HabitRow from "./HabitRow";
 import Quilt from "./Quilt";
 import StatCards from "./StatCards";
@@ -70,6 +70,7 @@ export default function HabitList({ habits, createForm }: HabitListProps) {
   );
 
   async function handleToggle(habitId: string, date: string, done: boolean) {
+    if (done) celebrateCompletion(habitId);
     applyOptimistic({ type: "toggle", habitId, date, done });
     const formData = new FormData();
     formData.set("habitId", habitId);
@@ -106,11 +107,37 @@ export default function HabitList({ habits, createForm }: HabitListProps) {
 
   const [showDone, setShowDone] = useState(false);
   const today = useLocalToday();
+
+  // A just-completed habit stays in the active list for the length of the
+  // settle animation before collapsing into "Done today" — one satisfying
+  // moment, then it moves (mockup motion rule).
+  const SETTLE_MS = 450;
+  const [settlingId, setSettlingId] = useState<string | null>(null);
+  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const [toastVisible, setToastVisible] = useState(false);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function celebrateCompletion(habitId: string) {
+    setSettlingId(habitId);
+    if (settleTimer.current) clearTimeout(settleTimer.current);
+    settleTimer.current = setTimeout(() => setSettlingId(null), SETTLE_MS);
+
+    setToastVisible(true);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToastVisible(false), 2000);
+  }
   const activeHabits = today
-    ? optimisticHabits.filter((habit) => !habit.entryDates.includes(today))
+    ? optimisticHabits.filter(
+        (habit) =>
+          !habit.entryDates.includes(today) || habit.id === settlingId,
+      )
     : optimisticHabits;
   const doneHabits = today
-    ? optimisticHabits.filter((habit) => habit.entryDates.includes(today))
+    ? optimisticHabits.filter(
+        (habit) =>
+          habit.entryDates.includes(today) && habit.id !== settlingId,
+      )
     : [];
   const total = optimisticHabits.length;
   const donePct = total === 0 ? 0 : (doneHabits.length / total) * 100;
@@ -131,6 +158,7 @@ export default function HabitList({ habits, createForm }: HabitListProps) {
     <HabitRow
       key={habit.id}
       habit={habit}
+      settling={habit.id === settlingId}
       onToggle={handleToggle}
       onDelete={handleDelete}
       renameAction={renameAction}
@@ -216,6 +244,15 @@ export default function HabitList({ habits, createForm }: HabitListProps) {
       <div className="lg:col-span-2">
         <StatCards habits={optimisticHabits} />
       </div>
+
+      {toastVisible && (
+        <div
+          role="status"
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-surface px-5 py-2.5 font-bold text-ink shadow-[0_2px_16px_rgba(59,64,58,.12)]"
+        >
+          Done. Nice.
+        </div>
+      )}
     </div>
   );
 }
