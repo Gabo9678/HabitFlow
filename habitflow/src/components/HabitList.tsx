@@ -4,6 +4,7 @@ import { useOptimistic } from "react";
 import HabitRow from "./HabitRow";
 import Quilt from "./Quilt";
 import StatCards from "./StatCards";
+import { useLocalToday } from "@/lib/use-local-today";
 import {
   deleteHabit,
   toggleHabitDone,
@@ -103,26 +104,83 @@ export default function HabitList({ habits, createForm }: HabitListProps) {
     return updateHabit(prevState, formData);
   }
 
+  const today = useLocalToday();
+  const activeHabits = today
+    ? optimisticHabits.filter((habit) => !habit.entryDates.includes(today))
+    : optimisticHabits;
+  const doneHabits = today
+    ? optimisticHabits.filter((habit) => habit.entryDates.includes(today))
+    : [];
+  const total = optimisticHabits.length;
+  const donePct = total === 0 ? 0 : (doneHabits.length / total) * 100;
+
+  // Gentle, hour-aware microcopy for a fully-completed day. Only rendered
+  // client-side (today !== null), so reading the clock here is safe.
+  const dayWord = (() => {
+    const hour = new Date().getHours();
+    if (hour < 12) return "morning";
+    if (hour < 18) return "afternoon";
+    return "evening";
+  })();
+
+  const sectionLabel =
+    "text-xs font-extrabold uppercase tracking-[0.09em] text-ink-soft";
+
+  const renderRow = (habit: HabitData) => (
+    <HabitRow
+      key={habit.id}
+      habit={habit}
+      onToggle={handleToggle}
+      onDelete={handleDelete}
+      renameAction={renameAction}
+    />
+  );
+
   return (
     // Mobile: single stacked column. Desktop: habits left, quilt right,
     // stats spanning the full width below (mockup layout).
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-x-10">
       <div className="flex flex-col gap-6">
         {createForm}
-        {optimisticHabits.length === 0 ? (
-          <p className="text-ink-soft">No habits yet. Add your first one.</p>
-        ) : (
-          <ul className="flex flex-col gap-3">
-            {optimisticHabits.map((habit) => (
-              <HabitRow
-                key={habit.id}
-                habit={habit}
-                onToggle={handleToggle}
-                onDelete={handleDelete}
-                renameAction={renameAction}
+
+        <section className="flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <h2 className={sectionLabel}>Today</h2>
+            {total > 0 && (
+              <span className="text-sm font-bold text-ink-soft">
+                {doneHabits.length} of {total} done
+              </span>
+            )}
+          </div>
+          {total > 0 && (
+            <div className="h-2 overflow-hidden rounded-full bg-track">
+              <div
+                className="h-full rounded-full transition-[width] duration-300"
+                style={{
+                  width: `${donePct}%`,
+                  background:
+                    "linear-gradient(90deg, var(--color-sage), var(--color-honey))",
+                }}
               />
-            ))}
-          </ul>
+            </div>
+          )}
+
+          {total === 0 ? (
+            <p className="text-ink-soft">No habits yet. Add your first one.</p>
+          ) : activeHabits.length === 0 && today ? (
+            <p className="text-ink-soft">All done. Nice {dayWord}.</p>
+          ) : (
+            <ul className="flex flex-col gap-3">
+              {activeHabits.map(renderRow)}
+            </ul>
+          )}
+        </section>
+
+        {doneHabits.length > 0 && (
+          <section className="flex flex-col gap-3">
+            <h2 className={sectionLabel}>Done today · {doneHabits.length}</h2>
+            <ul className="flex flex-col gap-3">{doneHabits.map(renderRow)}</ul>
+          </section>
         )}
       </div>
       {/* Fed by optimisticHabits: the quilt and stats move in the same
