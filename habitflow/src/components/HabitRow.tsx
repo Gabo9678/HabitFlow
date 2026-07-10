@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useActionState, useSyncExternalStore } from "react";
+import { useState, useActionState } from "react";
 import type { HabitFormState } from "@/lib/actions/habits";
 import type { HabitData } from "./HabitList";
 import { calculateStreaks } from "@/lib/streaks";
+import { useLocalToday } from "@/lib/use-local-today";
 
 type HabitRowProps = {
   habit: HabitData;
@@ -15,20 +16,6 @@ type HabitRowProps = {
   ) => Promise<HabitFormState>;
 };
 
-// The user's local calendar day. Lives client-side on purpose: the server's
-// clock (UTC on Vercel) can disagree with the user's wall clock.
-function localToday(): string {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${now.getFullYear()}-${month}-${day}`;
-}
-
-// A "store" that never changes: lets useSyncExternalStore give us a
-// client-only value (the browser's local day) with a null server snapshot,
-// so the server render and hydration always agree.
-const emptySubscribe = () => () => {};
-
 export default function HabitRow({
   habit,
   onToggle,
@@ -38,9 +25,7 @@ export default function HabitRow({
   const { id, name, entryDates } = habit;
   const [editing, setEditing] = useState(false);
 
-  // null during SSR/hydration (the server cannot know the user's timezone),
-  // the browser's local day immediately after.
-  const today = useSyncExternalStore(emptySubscribe, localToday, () => null);
+  const today = useLocalToday();
 
   async function saveAndClose(prevState: HabitFormState, formData: FormData) {
     const result = await renameAction(prevState, formData);
@@ -111,7 +96,7 @@ export default function HabitRow({
                   doneToday ? `Mark ${name} as not done` : `Mark ${name} as done`
                 }
                 aria-pressed={doneToday}
-                className={`block size-[22px] rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-deep ${
+                className={`block size-5.5 rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-deep ${
                   doneToday
                     ? "bg-honey shadow-[inset_0_0_0_3px_rgba(255,255,255,.85)]"
                     : "border-2 border-sage-tint hover:border-sage"
