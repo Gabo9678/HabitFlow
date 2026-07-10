@@ -30,8 +30,8 @@ export default function StatCards({ habits }: { habits: HabitData[] }) {
           key={card.label}
           className="rounded-[20px] bg-surface p-5 shadow-[0_2px_16px_rgba(59,64,58,.06)]"
         >
-          <p className="text-3xl font-extrabold text-sage-deep">{card.value}</p>
-          <p className="mt-1 text-sm text-ink-soft">{card.label}</p>
+          <p className="text-4xl font-extrabold text-sage-deep">{card.value}</p>
+          <p className="mt-1.5 text-sm text-ink-soft">{card.label}</p>
         </div>
       ))}
     </div>

@@ -39,11 +39,13 @@ export default function Quilt({ habits }: { habits: HabitData[] }) {
       </div>
       <div className="flex items-center gap-2 self-end">
         <span className="text-xs font-bold text-label-mute">less</span>
-        <div className="flex gap-1">
-          {LEVEL_CLASSES.map((classes) => (
-            <div key={classes} className={`size-3 rounded ${classes}`} />
-          ))}
-        </div>
+        <div
+          className="h-2 w-24 rounded-full border border-hairline"
+          style={{
+            background:
+              "linear-gradient(90deg, var(--color-surface), var(--color-sage-tint), var(--color-sage), var(--color-olive), var(--color-honey))",
+          }}
+        />
         <span className="text-xs font-bold text-label-mute">more</span>
       </div>
     </section>
