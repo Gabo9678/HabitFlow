@@ -35,6 +35,33 @@ export async function createHabit(
   return {};
 }
 
+export async function updateHabit(
+  _prevState: HabitFormState,
+  formData: FormData,
+): Promise<HabitFormState> {
+  const userId = await requireUserId();
+
+  const habitId = String(formData.get("habitId") ?? "");
+  const name = String(formData.get("name") ?? "").trim();
+  if (!habitId) return { error: "Something went wrong. Reload and try again." };
+  if (!name) {
+    return { error: "Give your habit a name." };
+  }
+  if (name.length > MAX_NAME_LENGTH) {
+    return { error: `Keep it under ${MAX_NAME_LENGTH} characters.` };
+  }
+
+  // Same ownership rule as delete: the compound filter makes renaming
+  // someone else's habit a no-op.
+  await prisma.habit.updateMany({
+    where: { id: habitId, userId },
+    data: { name },
+  });
+
+  revalidatePath("/dashboard");
+  return {};
+}
+
 export async function deleteHabit(formData: FormData) {
   const userId = await requireUserId();
 
