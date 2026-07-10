@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic } from "react";
+import { useOptimistic, useState } from "react";
 import HabitRow from "./HabitRow";
 import Quilt from "./Quilt";
 import StatCards from "./StatCards";
@@ -104,6 +104,7 @@ export default function HabitList({ habits, createForm }: HabitListProps) {
     return updateHabit(prevState, formData);
   }
 
+  const [showDone, setShowDone] = useState(false);
   const today = useLocalToday();
   const activeHabits = today
     ? optimisticHabits.filter((habit) => !habit.entryDates.includes(today))
@@ -178,8 +179,34 @@ export default function HabitList({ habits, createForm }: HabitListProps) {
 
         {doneHabits.length > 0 && (
           <section className="flex flex-col gap-3">
-            <h2 className={sectionLabel}>Done today · {doneHabits.length}</h2>
-            <ul className="flex flex-col gap-3">{doneHabits.map(renderRow)}</ul>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <h2 className={sectionLabel}>
+                  Done today · {doneHabits.length}
+                </h2>
+                {/* Small stack of honey check dots (mockup) */}
+                <div className="flex -space-x-1.5">
+                  {doneHabits.slice(0, 5).map((habit) => (
+                    <span
+                      key={habit.id}
+                      className="size-4 rounded-full bg-honey shadow-[inset_0_0_0_2px_rgba(255,255,255,.85)] ring-2 ring-bg"
+                    />
+                  ))}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowDone((value) => !value)}
+                className="text-sm font-bold text-sage-deep transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-deep"
+              >
+                {showDone ? "Hide" : "Show"}
+              </button>
+            </div>
+            {showDone && (
+              <ul className="flex flex-col gap-3">
+                {doneHabits.map(renderRow)}
+              </ul>
+            )}
           </section>
         )}
       </div>
